@@ -1,0 +1,12 @@
+{
+  "name": "@nexpdf/react-native",
+  "version": "0.1.0",
+  "description": "NexPDF for React Native (iOS and Android): view, annotate, fill forms, sign, redact, OCR and convert PDFs on the device",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "files": ["src/", "android/", "ios/", "nexpdf-react-native.podspec", "react-native.config.js"],
+  "peerDependencies": { "react-native": ">=0.72" },
+  "keywords": ["react-native", "pdf", "ocr", "pdf-signature", "pdf-forms", "redaction"],
+  "license": "SEE LICENSE IN LICENSE"
+}
