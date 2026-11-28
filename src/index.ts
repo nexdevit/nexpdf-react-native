@@ -1,7 +1,7 @@
 /**
- * @nexpdf/react-native — the full NexPDF SDK for React Native (iOS and Android).
+ * @nexdevit/nexpdf-react-native — the full NexPDF SDK for React Native (iOS and Android).
  *
- *   import { NexPdf } from '@nexpdf/react-native';
+ *   import { NexPdf } from '@nexdevit/nexpdf-react-native';
  *   await NexPdf.activateLicense(LICENSE_XML);              // bundle id / package name checked
  *   const doc = await NexPdf.open(base64Pdf);
  *   const report = await doc.ocr({ languages: 'por+eng' });

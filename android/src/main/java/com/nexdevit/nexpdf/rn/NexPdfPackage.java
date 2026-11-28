@@ -1,4 +1,4 @@
-package com.nexpdf.rn;
+package com.nexdevit.nexpdf.rn;
 
 import com.facebook.react.ReactPackage;
 import com.facebook.react.bridge.NativeModule;

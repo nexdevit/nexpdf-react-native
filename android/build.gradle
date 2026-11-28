@@ -1,9 +1,9 @@
-// Android side of @nexpdf/react-native. Autolinked by React Native; it pulls in the NexPDF
-// Android SDK (JNI library + com.nexpdf.NexPdfJni) from sdks/android.
+// Android side of @nexdevit/nexpdf-react-native. Autolinked by React Native; it pulls in the NexPDF
+// Android SDK (JNI library + com.nexdevit.nexpdf.NexPdfJni) from sdks/android.
 apply plugin: "com.android.library"
 
 android {
-    namespace "com.nexpdf.rn"
+    namespace "com.nexdevit.nexpdf.rn"
     compileSdk 35
     defaultConfig {
         minSdk 24
@@ -25,5 +25,5 @@ repositories {
 dependencies {
     implementation "com.facebook.react:react-android"
     // Either the published AAR or the source project (include ':nexpdf-android' in settings.gradle).
-    implementation(findProject(":nexpdf-android") ?: "com.nexpdf:nexpdf-android:0.1.0")
+    implementation(findProject(":nexpdf-android") ?: "com.nexdevit:nexpdf-android:0.1.0")
 }

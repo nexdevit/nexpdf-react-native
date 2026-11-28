@@ -24,7 +24,7 @@ export class NexPdfError extends Error {
 /** @internal */
 export async function call<T>(fn: string, args: unknown[]): Promise<T> {
   if (!Native) {
-    throw new NexPdfError(`NexPDF native module not linked (${Platform.OS}). Rebuild the app after installing @nexpdf/react-native.`);
+    throw new NexPdfError(`NexPDF native module not linked (${Platform.OS}). Rebuild the app after installing @nexdevit/nexpdf-react-native.`);
   }
   const reply = JSON.parse(await Native.invoke(JSON.stringify({ fn, args })));
   if (!reply.ok) throw new NexPdfError(reply.error);

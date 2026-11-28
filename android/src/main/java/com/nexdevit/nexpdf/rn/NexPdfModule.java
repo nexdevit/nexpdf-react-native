@@ -1,4 +1,4 @@
-package com.nexpdf.rn;
+package com.nexdevit.nexpdf.rn;
 
 import android.app.Activity;
 import android.content.Context;
@@ -13,8 +13,8 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
-import com.nexpdf.NexPdfJni;
-import com.nexpdf.ui.NexPdfReaderActivity;
+import com.nexdevit.nexpdf.NexPdfJni;
+import com.nexdevit.nexpdf.ui.NexPdfReaderActivity;
 
 import java.io.File;
 import java.io.FileOutputStream;

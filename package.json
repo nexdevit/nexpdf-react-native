@@ -1,5 +1,5 @@
 {
-  "name": "@nexpdf/react-native",
+  "name": "@nexdevit/nexpdf-react-native",
   "version": "0.1.0",
   "description": "NexPDF for React Native (iOS and Android): view, annotate, fill forms, sign, redact, OCR and convert PDFs on the device",
   "main": "src/index.ts",

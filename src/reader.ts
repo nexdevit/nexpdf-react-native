@@ -33,7 +33,7 @@ export const NexPdfReader = {
   /** Presents the reader full screen. Resolves once it is shown; listen for `closed` to know when it is dismissed. */
   async open(options: OpenReaderOptions = {}): Promise<void> {
     if (!Native?.openReader) {
-      throw new NexPdfError(`NexPDF native module not linked (${Platform.OS}). Rebuild the app after installing @nexpdf/react-native.`);
+      throw new NexPdfError(`NexPDF native module not linked (${Platform.OS}). Rebuild the app after installing @nexdevit/nexpdf-react-native.`);
     }
     await Native.openReader(options.document ?? null, options.fileName ?? 'document.pdf', JSON.stringify(options.config ?? {}));
   },

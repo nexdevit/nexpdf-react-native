@@ -1,4 +1,4 @@
-// iOS side of @nexpdf/react-native: every NexPDF call is one JSON string through nexpdf_invoke;
+// iOS side of @nexdevit/nexpdf-react-native: every NexPDF call is one JSON string through nexpdf_invoke;
 // the ready-made reader (NexPdfUI) opens with openReader and reports "NexPdfReaderEvent".
 #import <React/RCTEventEmitter.h>
 #import <React/RCTUtils.h>
@@ -28,7 +28,7 @@ RCT_EXPORT_MODULE(NexPdf)
 - (dispatch_queue_t)methodQueue {
     static dispatch_queue_t queue;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ queue = dispatch_queue_create("com.nexpdf.rn", DISPATCH_QUEUE_SERIAL); });
+    dispatch_once(&once, ^{ queue = dispatch_queue_create("com.nexdevit.nexpdf.rn", DISPATCH_QUEUE_SERIAL); });
     return queue;
 }
 
