@@ -16,6 +16,7 @@
 import { Platform } from 'react-native';
 import { call, NexPdfError, setDocumentFactory } from './bridge';
 import { api, GeneratedDocument } from './generated';
+import { isEbookZipBase64 } from './zipKind';
 
 export { NexPdfError };
 export { NexPdfReader, type OpenReaderOptions } from './reader';
@@ -127,9 +128,12 @@ export const NexPdf = {
   },
   async licenseStatus() { return parse(await call<string>('license_status_json', [])); },
   version: () => call<string>('version', []),
-  /** Opens a PDF (or Word / Excel / PowerPoint, converted) from base64. */
+  /** Opens a PDF (or Word / Excel / PowerPoint, an EPUB / FictionBook / XPS book or a CBZ comic, converted) from base64. */
   async open(base64: string, password?: string): Promise<PdfDocument> {
-    if (base64.startsWith('UEsDB')) return (await api.openOffice(base64)) as PdfDocument;
+    if (base64.startsWith('UEsDB')) {
+      const ebook = isEbookZipBase64(base64);
+      return (await (ebook ? api.openEbook(base64) : api.openOffice(base64))) as PdfDocument;
+    }
     return (await (password ? api.openBytesWithPassword(base64, password) : api.openBytes(base64))) as PdfDocument;
   },
   fromHtml: (html: string) => api.fromHtml(html) as Promise<PdfDocument>,
