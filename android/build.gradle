@@ -25,5 +25,5 @@ repositories {
 dependencies {
     implementation "com.facebook.react:react-android"
     // Either the published AAR or the source project (include ':nexpdf-android' in settings.gradle).
-    implementation(findProject(":nexpdf-android") ?: "com.nexdevit:nexpdf-android:1.0.1")
+    implementation(findProject(":nexpdf-android") ?: "dev.nexpdf:nexpdf-android:1.1.1")
 }

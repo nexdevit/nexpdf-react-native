@@ -3,28 +3,65 @@
  *
  *   import { NexPdf } from '@nexdevit/nexpdf-react-native';
  *   await NexPdf.activateLicense(LICENSE_XML);              // bundle id / package name checked
- *   const doc = await NexPdf.open(base64Pdf);
+ *   const doc = await NexPdf.open(base64Pdf);          // or NexPdf.openFile(pathOrFileUri)
  *   const report = await doc.ocr({ languages: 'por+eng' });
  *   const png = await doc.renderPage(0, 150);              // base64 PNG
  *   await doc.close();
  *
  * The ready-made reader UI: `NexPdfReader.open({ document, config })` (see reader.ts).
+ * Real-time collaboration with a NexPDF WebViewer server: `new NexPdfSync(doc, { url })` (see sync.ts).
+ * Your own time-stamp authority: `NexPdf.setTsaCallback(async (request) => response)` (see tsa.ts).
  *
  * Every function of the C SDK is available on documents and on `NexPdf.api`, with the same JSON
- * options. Byte buffers (PDF, PNG, DOCX…) travel as base64 strings.
+ * options. Byte buffers (PDF, PNG, DOCX…) travel as base64 strings; large documents should go
+ * through files instead (`NexPdf.openFile`, `doc.saveToFile`, `NexPdfReader` with `documentPath`
+ * and `result: 'file'`), so that nothing big crosses the bridge.
  */
 import { Platform } from 'react-native';
-import { call, NexPdfError, setDocumentFactory } from './bridge';
+import { call, NexPdfError, setCallTimeout, setDocumentFactory } from './bridge';
 import { api, GeneratedDocument } from './generated';
 import { isEbookZipBase64 } from './zipKind';
+import { clearTsaCallback, setTsaCallback } from './tsa';
 
-export { NexPdfError };
-export { NexPdfReader, type OpenReaderOptions } from './reader';
+export { NexPdfError, setCallTimeout };
+export { setTsaCallback, clearTsaCallback, TSA_EVENT, type TsaCallback, type TsaOptions } from './tsa';
+export { NexPdfReader, type OpenReaderOptions, type ReaderResult } from './reader';
 export type * from './ui-config';
+export {
+  NexPdfSync, SseParser,
+  type SyncEngine, type SyncOptions, type SyncChange, type SyncChangeSet, type SyncApplyReport, type SyncPushResult,
+  type SyncPeer, type SyncStatus, type SyncTransport, type SyncVersion,
+} from './sync';
 
 type Rect = [llx: number, lly: number, urx: number, ury: number];
 const parse = <T = any>(s: string | null | undefined): T => (s ? JSON.parse(s) : (null as T));
 const json = (o: unknown): string | null => (o == null ? null : typeof o === 'string' ? o : JSON.stringify(o));
+
+/**
+ * A local file path from a path or a `file://` URI (what document pickers and file libraries hand
+ * out). Other URIs (`content://`, `ph://`, `http://`…) are not files the engine can open: copy the
+ * document into a file first (for example into the app's cache) and pass that path.
+ */
+export function toFilePath(pathOrUri: string): string {
+  if (typeof pathOrUri !== 'string' || pathOrUri === '') throw new NexPdfError('a file path is required');
+  const uri = /^file:/i.exec(pathOrUri);
+  if (uri) {
+    // file:///abs/path or file://localhost/abs/path; percent-escapes decoded.
+    const rest = pathOrUri.slice(5).replace(/^\/\/(localhost)?(?=\/)/i, '');
+    // Still "//host/…": a file on another machine, which this device cannot open by path.
+    if (!rest.startsWith('/') || rest.startsWith('//')) throw new NexPdfError(`not a local file URI: ${pathOrUri}`);
+    try {
+      return decodeURIComponent(rest);
+    } catch {
+      throw new NexPdfError(`malformed file URI: ${pathOrUri}`);
+    }
+  }
+  const scheme = /^([a-z][a-z0-9+.-]+):/i.exec(pathOrUri);
+  if (scheme) {
+    throw new NexPdfError(`${scheme[1]}: URIs are not files; copy the document into a file (e.g. the app's cache) and pass its path`);
+  }
+  return pathOrUri;
+}
 
 /**
  * How a page is displayed (crop box clipped to the media box, /Rotate, /UserUnit) and the
@@ -114,6 +151,12 @@ export class PdfDocument extends GeneratedDocument {
   }
   /** Signs with a PKCS#12 identity (base64 .p12). Returns the signed file as base64. */
   sign(p12Base64: string, password: string, options?: Record<string, unknown>) { return this.signPkcs12(p12Base64, password, json(options ?? {})); }
+  /**
+   * Saves the document to a file (a path or a `file://` URI) without carrying it over the bridge.
+   * As `saveBytes` (a signed document stays valid); the file is replaced atomically, so it is never
+   * left half written and a document may be saved over the file it was opened from.
+   */
+  async saveToFile(pathOrUri: string): Promise<void> { await this.saveFile(toFilePath(pathOrUri)); }
   close(): Promise<boolean> { return call<boolean>('close', [this.id]); }
 }
 
@@ -136,8 +179,23 @@ export const NexPdf = {
     }
     return (await (password ? api.openBytesWithPassword(base64, password) : api.openBytes(base64))) as PdfDocument;
   },
+  /**
+   * Opens a PDF, or a picture (JPEG, PNG, TIFF) as a PDF, from a file: a path or a `file://` URI.
+   * The native side reads the file, so a large document does not cross the bridge as base64.
+   * Word / Excel / PowerPoint files and e-books still open from bytes with `open`.
+   */
+  async openFile(pathOrUri: string, password?: string): Promise<PdfDocument> {
+    return (await api.openFile(toFilePath(pathOrUri), password ?? null)) as PdfDocument;
+  },
   fromHtml: (html: string) => api.fromHtml(html) as Promise<PdfDocument>,
   async verifySignatures(signedPdfBase64: string) { return parse(await api.verifySignaturesJson(signedPdfBase64)); },
+  /**
+   * Your own time-stamp authority for B-T / B-LT / B-LTA signatures and document time-stamps
+   * without `tsa_url`: `fn` gets the RFC 3161 request bytes and resolves to the response bytes.
+   * `null` unregisters it. See tsa.ts.
+   */
+  setTsaCallback,
+  clearTsaCallback,
 };
 
 export default NexPdf;

@@ -9,6 +9,10 @@ export abstract class GeneratedDocument {
   saveBytes(): Promise<string> { return call<string>('save_bytes', [this.id]); }
   /** `nexpdf_save_linearized` (base64) */
   saveLinearized(): Promise<string> { return call<string>('save_linearized', [this.id]); }
+  /** `nexpdf_save_file` */
+  saveFile(path?: string | null): Promise<number> { return call<number>('save_file', [this.id, path ?? null]); }
+  /** `nexpdf_clone_document` */
+  cloneDocument(): Promise<PdfDocument> { return wrapDoc('clone_document', [this.id]); }
   /** `nexpdf_page_count` */
   pageCount(): Promise<number> { return call<number>('page_count', [this.id]); }
   /** `nexpdf_extract_page_text` */
@@ -113,6 +117,10 @@ export abstract class GeneratedDocument {
   flattenAnnotations(pageIndex: number): Promise<number> { return call<number>('flatten_annotations', [this.id, pageIndex]); }
   /** `nexpdf_set_annotation_contents` */
   setAnnotationContents(num: number, generation: number, contents?: string | null): Promise<number> { return call<number>('set_annotation_contents', [this.id, num, generation, contents ?? null]); }
+  /** `nexpdf_set_annotation_flags` */
+  setAnnotationFlags(num: number, generation: number, flagsJson?: string | null): Promise<number> { return call<number>('set_annotation_flags', [this.id, num, generation, flagsJson ?? null]); }
+  /** `nexpdf_set_annotation_style` */
+  setAnnotationStyle(num: number, generation: number, styleJson?: string | null): Promise<number> { return call<number>('set_annotation_style', [this.id, num, generation, styleJson ?? null]); }
   /** `nexpdf_form_fields_json` */
   formFieldsJson(): Promise<string> { return call<string>('form_fields_json', [this.id]); }
   /** `nexpdf_fill_form_field` */
@@ -179,6 +187,8 @@ export abstract class GeneratedDocument {
   optimize(): Promise<string> { return call<string>('optimize', [this.id]); }
   /** `nexpdf_subset_fonts` */
   subsetFonts(): Promise<string> { return call<string>('subset_fonts', [this.id]); }
+  /** `nexpdf_trim_memory` */
+  trimMemory(): Promise<number> { return call<number>('trim_memory', [this.id]); }
   /** `nexpdf_memory_usage_bytes` */
   memoryUsageBytes(): Promise<number> { return call<number>('memory_usage_bytes', [this.id]); }
   /** `nexpdf_security_json` */
@@ -209,6 +219,80 @@ export abstract class GeneratedDocument {
   removeAttachment(name?: string | null): Promise<number> { return call<number>('remove_attachment', [this.id, name ?? null]); }
   /** `nexpdf_add_file_attachment_annot` */
   addFileAttachmentAnnot(pageIndex: number, x: number, y: number, name: string | null, data: string, mime?: string | null, description?: string | null): Promise<number> { return call<number>('add_file_attachment_annot', [this.id, pageIndex, x, y, name ?? null, data, mime ?? null, description ?? null]); }
+  /** `nexpdf_template_fill_pdf` */
+  templateFillPdf(dataJson?: string | null, optionsJson?: string | null): Promise<number> { return call<number>('template_fill_pdf', [this.id, dataJson ?? null, optionsJson ?? null]); }
+  /** `nexpdf_add_document_timestamp` (base64) */
+  addDocumentTimestamp(optionsJson?: string | null): Promise<string> { return call<string>('add_document_timestamp', [this.id, optionsJson ?? null]); }
+  /** `nexpdf_prepare_document_timestamp` (base64) */
+  prepareDocumentTimestamp(optionsJson?: string | null): Promise<string> { return call<string>('prepare_document_timestamp', [this.id, optionsJson ?? null]); }
+  /** `nexpdf_reply_to_annotation` */
+  replyToAnnotation(pageIndex: number, num: number, generation: number, author?: string | null, text?: string | null): Promise<number> { return call<number>('reply_to_annotation', [this.id, pageIndex, num, generation, author ?? null, text ?? null]); }
+  /** `nexpdf_annotation_replies_json` */
+  annotationRepliesJson(pageIndex: number, num: number, generation: number): Promise<string> { return call<string>('annotation_replies_json', [this.id, pageIndex, num, generation]); }
+  /** `nexpdf_set_annotation_state` */
+  setAnnotationState(pageIndex: number, num: number, generation: number, author?: string | null, state?: string | null): Promise<number> { return call<number>('set_annotation_state', [this.id, pageIndex, num, generation, author ?? null, state ?? null]); }
+  /** `nexpdf_extract_tables_json` */
+  extractTablesJson(pageIndex: number, optionsJson?: string | null): Promise<string> { return call<string>('extract_tables_json', [this.id, pageIndex, optionsJson ?? null]); }
+  /** `nexpdf_extract_key_values_json` */
+  extractKeyValuesJson(optionsJson?: string | null): Promise<string> { return call<string>('extract_key_values_json', [this.id, optionsJson ?? null]); }
+  /** `nexpdf_extraction_prompt_json` */
+  extractionPromptJson(schemaJson?: string | null, optionsJson?: string | null): Promise<string> { return call<string>('extraction_prompt_json', [this.id, schemaJson ?? null, optionsJson ?? null]); }
+  /** `nexpdf_extraction_validate_json` */
+  extractionValidateJson(schemaJson?: string | null, answerJson?: string | null): Promise<string> { return call<string>('extraction_validate_json', [this.id, schemaJson ?? null, answerJson ?? null]); }
+  /** `nexpdf_classify_document_json` */
+  classifyDocumentJson(labelsJson?: string | null): Promise<string> { return call<string>('classify_document_json', [this.id, labelsJson ?? null]); }
+  /** `nexpdf_xfa_info_json` */
+  xfaInfoJson(): Promise<string> { return call<string>('xfa_info_json', [this.id]); }
+  /** `nexpdf_xfa_export_data` */
+  xfaExportData(format?: string | null): Promise<string> { return call<string>('xfa_export_data', [this.id, format ?? null]); }
+  /** `nexpdf_xfa_import_data` */
+  xfaImportData(data?: string | null, format?: string | null): Promise<number> { return call<number>('xfa_import_data', [this.id, data ?? null, format ?? null]); }
+  /** `nexpdf_xfa_to_acroform` */
+  xfaToAcroform(): Promise<number> { return call<number>('xfa_to_acroform', [this.id]); }
+  /** `nexpdf_xfa_flatten` */
+  xfaFlatten(): Promise<number> { return call<number>('xfa_flatten', [this.id]); }
+  /** `nexpdf_xfa_remove` */
+  xfaRemove(): Promise<number> { return call<number>('xfa_remove', [this.id]); }
+  /** `nexpdf_xfa_to_acroform_json` */
+  xfaToAcroformJson(optionsJson?: string | null): Promise<string> { return call<string>('xfa_to_acroform_json', [this.id, optionsJson ?? null]); }
+  /** `nexpdf_xfa_run_scripts_json` */
+  xfaRunScriptsJson(): Promise<string> { return call<string>('xfa_run_scripts_json', [this.id]); }
+  /** `nexpdf_compare_text_json` */
+  compareTextJson(b: PdfDocument, optionsJson?: string | null): Promise<string> { return call<string>('compare_text_json', [this.id, b.id, optionsJson ?? null]); }
+  /** `nexpdf_compare_annotate` (base64) */
+  compareAnnotate(b: PdfDocument, optionsJson?: string | null): Promise<string> { return call<string>('compare_annotate', [this.id, b.id, optionsJson ?? null]); }
+  /** `nexpdf_read_barcodes_json` */
+  readBarcodesJson(pageIndex: number, optionsJson?: string | null): Promise<string> { return call<string>('read_barcodes_json', [this.id, pageIndex, optionsJson ?? null]); }
+  /** `nexpdf_add_barcode` */
+  addBarcode(pageIndex: number, llx: number, lly: number, urx: number, ury: number, format?: string | null, text?: string | null): Promise<number> { return call<number>('add_barcode', [this.id, pageIndex, llx, lly, urx, ury, format ?? null, text ?? null]); }
+  /** `nexpdf_sync_export_json` */
+  syncExportJson(sinceVersion: number): Promise<string> { return call<string>('sync_export_json', [this.id, sinceVersion]); }
+  /** `nexpdf_sync_export_local_json` */
+  syncExportLocalJson(sinceVersion: number): Promise<string> { return call<string>('sync_export_local_json', [this.id, sinceVersion]); }
+  /** `nexpdf_sync_apply_json` */
+  syncApplyJson(changesJson?: string | null): Promise<string> { return call<string>('sync_apply_json', [this.id, changesJson ?? null]); }
+  /** `nexpdf_sync_snapshot_json` */
+  syncSnapshotJson(): Promise<string> { return call<string>('sync_snapshot_json', [this.id]); }
+  /** `nexpdf_sync_set_client_id` */
+  syncSetClientId(clientId?: string | null): Promise<number> { return call<number>('sync_set_client_id', [this.id, clientId ?? null]); }
+  /** `nexpdf_validate_pdfa_json` */
+  validatePdfaJson(level?: string | null): Promise<string> { return call<string>('validate_pdfa_json', [this.id, level ?? null]); }
+  /** `nexpdf_validate_pdfua_json` */
+  validatePdfuaJson(): Promise<string> { return call<string>('validate_pdfua_json', [this.id]); }
+  /** `nexpdf_convert_pdfa_level` */
+  convertPdfaLevel(level?: string | null): Promise<number> { return call<number>('convert_pdfa_level', [this.id, level ?? null]); }
+  /** `nexpdf_page_words_json` */
+  pageWordsJson(pageIndex: number, optionsJson?: string | null): Promise<string> { return call<string>('page_words_json', [this.id, pageIndex, optionsJson ?? null]); }
+  /** `nexpdf_add_barcode_ex` */
+  addBarcodeEx(pageIndex: number, llx: number, lly: number, urx: number, ury: number, format?: string | null, text?: string | null, optionsJson?: string | null): Promise<number> { return call<number>('add_barcode_ex', [this.id, pageIndex, llx, lly, urx, ury, format ?? null, text ?? null, optionsJson ?? null]); }
+  /** `nexpdf_convert_pdfa_json` */
+  convertPdfaJson(level: string | null, flattenDpi: number, substituteFonts: number): Promise<string> { return call<string>('convert_pdfa_json', [this.id, level ?? null, flattenDpi, substituteFonts]); }
+  /** `nexpdf_convert_pdfua_json` */
+  convertPdfuaJson(part: number, lang?: string | null): Promise<string> { return call<string>('convert_pdfua_json', [this.id, part, lang ?? null]); }
+  /** `nexpdf_validate_pdfua_part_json` */
+  validatePdfuaPartJson(part: number): Promise<string> { return call<string>('validate_pdfua_part_json', [this.id, part]); }
+  /** `nexpdf_set_signature_appearance` */
+  setSignatureAppearance(name: string | null, rgba: string, width: number, height: number): Promise<number> { return call<number>('set_signature_appearance', [this.id, name ?? null, rgba, width, height]); }
 }
 
 export const api = {
@@ -222,6 +306,8 @@ export const api = {
   openBytes:(data: string): Promise<PdfDocument> => { return wrapDoc('open_bytes', [data]); },
   /** `nexpdf_from_html` */
   fromHtml:(html?: string | null): Promise<PdfDocument> => { return wrapDoc('from_html', [html ?? null]); },
+  /** `nexpdf_open_file` */
+  openFile:(path?: string | null, password?: string | null): Promise<PdfDocument> => { return wrapDoc('open_file', [path ?? null, password ?? null]); },
   /** `nexpdf_register_standard_font` */
   registerStandardFont:(data: string): Promise<number> => { return call<number>('register_standard_font', [data]); },
   /** `nexpdf_has_bundled_fonts` */
@@ -238,12 +324,64 @@ export const api = {
   pkcs12InfoJson:(data: string, password?: string | null): Promise<string> => { return call<string>('pkcs12_info_json', [data, password ?? null]); },
   /** `nexpdf_add_ltv` (base64) */
   addLtv:(data: string): Promise<string> => { return call<string>('add_ltv', [data]); },
+  /** `nexpdf_add_ltv_with_options` (base64) */
+  addLtvWithOptions:(data: string, optionsJson?: string | null): Promise<string> => { return call<string>('add_ltv_with_options', [data, optionsJson ?? null]); },
   /** `nexpdf_external_signature_data` (base64) */
   externalSignatureData:(prepared: string, cert: string): Promise<string> => { return call<string>('external_signature_data', [prepared, cert]); },
+  /** `nexpdf_external_signature_data_with_options` (base64) */
+  externalSignatureDataWithOptions:(prepared: string, cert: string, optionsJson?: string | null): Promise<string> => { return call<string>('external_signature_data_with_options', [prepared, cert, optionsJson ?? null]); },
   /** `nexpdf_complete_external_signature` (base64) */
   completeExternalSignature:(prepared: string, cert: string, signature: string, algorithm: number, optionsJson?: string | null): Promise<string> => { return call<string>('complete_external_signature', [prepared, cert, signature, algorithm, optionsJson ?? null]); },
   /** `nexpdf_verify_signatures_with_roots_json` */
   verifySignaturesWithRootsJson:(data: string, rootsPem?: string | null): Promise<string> => { return call<string>('verify_signatures_with_roots_json', [data, rootsPem ?? null]); },
   /** `nexpdf_open_bytes_with_password` */
   openBytesWithPassword:(data: string, password?: string | null): Promise<PdfDocument> => { return wrapDoc('open_bytes_with_password', [data, password ?? null]); },
+  /** `nexpdf_template_docx_to_pdf` */
+  templateDocxToPdf:(templateBytes: string, dataJson?: string | null, optionsJson?: string | null): Promise<PdfDocument> => { return wrapDoc('template_docx_to_pdf', [templateBytes, dataJson ?? null, optionsJson ?? null]); },
+  /** `nexpdf_template_docx_fill` (base64) */
+  templateDocxFill:(templateBytes: string, dataJson?: string | null): Promise<string> => { return call<string>('template_docx_fill', [templateBytes, dataJson ?? null]); },
+  /** `nexpdf_template_html_to_pdf` */
+  templateHtmlToPdf:(htmlUtf8?: string | null, dataJson?: string | null, optionsJson?: string | null): Promise<PdfDocument> => { return wrapDoc('template_html_to_pdf', [htmlUtf8 ?? null, dataJson ?? null, optionsJson ?? null]); },
+  /** `nexpdf_add_document_timestamp_bytes` (base64) */
+  addDocumentTimestampBytes:(data: string, optionsJson?: string | null): Promise<string> => { return call<string>('add_document_timestamp_bytes', [data, optionsJson ?? null]); },
+  /** `nexpdf_document_timestamp_request` (base64) */
+  documentTimestampRequest:(prepared: string, hash?: string | null): Promise<string> => { return call<string>('document_timestamp_request', [prepared, hash ?? null]); },
+  /** `nexpdf_complete_document_timestamp` (base64) */
+  completeDocumentTimestamp:(prepared: string, token: string): Promise<string> => { return call<string>('complete_document_timestamp', [prepared, token]); },
+  /** `nexpdf_register_fallback_font` */
+  registerFallbackFont:(data: string): Promise<number> => { return call<number>('register_fallback_font', [data]); },
+  /** `nexpdf_read_barcodes_image_json` */
+  readBarcodesImageJson:(data: string, optionsJson?: string | null): Promise<string> => { return call<string>('read_barcodes_image_json', [data, optionsJson ?? null]); },
+  /** `nexpdf_ocr_load_model` */
+  ocrLoadModel:(optionsJson: string | null, model: string, dictionary?: string | null): Promise<number> => { return call<number>('ocr_load_model', [optionsJson ?? null, model, dictionary ?? null]); },
+  /** `nexpdf_ocr_models_json` */
+  ocrModelsJson:(): Promise<string> => { return call<string>('ocr_models_json', []); },
+  /** `nexpdf_ocr_unload_models` */
+  ocrUnloadModels:(languages?: string | null): Promise<number> => { return call<number>('ocr_unload_models', [languages ?? null]); },
+  /** `nexpdf_signature_timestamp_request` (base64) */
+  signatureTimestampRequest:(data: string, hash?: string | null): Promise<string> => { return call<string>('signature_timestamp_request', [data, hash ?? null]); },
+  /** `nexpdf_add_signature_timestamp` (base64) */
+  addSignatureTimestamp:(data: string, token: string): Promise<string> => { return call<string>('add_signature_timestamp', [data, token]); },
+  /** `nexpdf_ltv_requests_json` */
+  ltvRequestsJson:(data: string, responsesJson?: string | null): Promise<string> => { return call<string>('ltv_requests_json', [data, responsesJson ?? null]); },
+  /** `nexpdf_add_ltv_with_responses` (base64) */
+  addLtvWithResponses:(data: string, responsesJson?: string | null): Promise<string> => { return call<string>('add_ltv_with_responses', [data, responsesJson ?? null]); },
+  /** `nexpdf_template_docx_fill_with` (base64) */
+  templateDocxFillWith:(templateBytes: string, dataJson?: string | null, optionsJson?: string | null): Promise<string> => { return call<string>('template_docx_fill_with', [templateBytes, dataJson ?? null, optionsJson ?? null]); },
+  /** `nexpdf_validate_lta_json` */
+  validateLtaJson:(data: string, trustRootsPem?: string | null): Promise<string> => { return call<string>('validate_lta_json', [data, trustRootsPem ?? null]); },
+  /** `nexpdf_register_substitute_font` */
+  registerSubstituteFont:(data: string): Promise<string> => { return call<string>('register_substitute_font', [data]); },
+  /** `nexpdf_open_xlsx_with_clock` */
+  openXlsxWithClock:(data: string, clockUnixSeconds: number): Promise<PdfDocument> => { return wrapDoc('open_xlsx_with_clock', [data, clockUnixSeconds]); },
+  /** `nexpdf_open_docx_with_options_json` */
+  openDocxWithOptionsJson:(data: string, optionsJson?: string | null): Promise<PdfDocument> => { return wrapDoc('open_docx_with_options_json', [data, optionsJson ?? null]); },
+  /** `nexpdf_xlsx_edit` (base64) */
+  xlsxEdit:(data: string, editsJson?: string | null): Promise<string> => { return call<string>('xlsx_edit', [data, editsJson ?? null]); },
+  /** `nexpdf_xlsx_cells_json` */
+  xlsxCellsJson:(data: string, optionsJson?: string | null): Promise<string> => { return call<string>('xlsx_cells_json', [data, optionsJson ?? null]); },
+  /** `nexpdf_docx_edit` (base64) */
+  docxEdit:(data: string, opsJson?: string | null): Promise<string> => { return call<string>('docx_edit', [data, opsJson ?? null]); },
+  /** `nexpdf_docx_paragraphs_json` */
+  docxParagraphsJson:(data: string): Promise<string> => { return call<string>('docx_paragraphs_json', [data]); },
 };

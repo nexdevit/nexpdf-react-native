@@ -16,6 +16,7 @@ Pod::Spec.new do |s|
   # the NexPdf / NexPdfUI pods in sdks/swift. In the app's Podfile:
   #   pod 'NexPdf',   :path => '<NexPDF SDK>/sdks/swift'
   #   pod 'NexPdfUI', :path => '<NexPDF SDK>/sdks/swift'
+  s.dependency "NexPdf"     # NexPdfTsaBridge.swift (NexPdf.setTsaCallback)
   s.dependency "NexPdfUI"
   s.dependency "React-Core"
 end
